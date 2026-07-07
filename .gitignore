@@ -1,0 +1,5 @@
+temp-repo/
+__pycache__/
+scripts/failed_gifs.txt
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+{
+  "name": "exercises-dataset-demo",
+  "version": "1.0.0",
+  "description": "基于 [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset) 的纯前端健身动作浏览器，无需数据库，数据与 GIF 均本地化。",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright": "^1.61.1"
+  }
+}

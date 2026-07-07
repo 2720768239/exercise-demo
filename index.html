@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#0f1419" />
+  <title>健身动作库</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 顶部栏 -->
+    <header class="header">
+      <div class="header-top">
+        <h1 class="logo">健身<span>动作库</span></h1>
+        <span class="badge" id="total-count">--</span>
+      </div>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input type="search" id="search-input" placeholder="搜索动作名称、肌群..." enterkeyhint="search" autocomplete="off" />
+        <button type="button" class="filter-btn" id="filter-toggle" aria-label="筛选">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+        </button>
+      </div>
+      <div class="filter-panel" id="filter-panel" hidden>
+        <div class="filter-group">
+          <label>部位</label>
+          <div class="chips" id="filter-category"></div>
+        </div>
+        <div class="filter-group">
+          <label>器械</label>
+          <div class="chips" id="filter-equipment"></div>
+        </div>
+        <div class="filter-group">
+          <label>目标肌群</label>
+          <div class="chips" id="filter-target"></div>
+        </div>
+        <button type="button" class="btn-reset" id="filter-reset">清除筛选</button>
+      </div>
+      <div class="active-filters" id="active-filters"></div>
+    </header>
+
+    <!-- 主内容 -->
+    <main class="main" id="main-content">
+      <section class="view" id="view-library">
+        <div class="grid" id="exercise-grid"></div>
+        <div class="load-more" id="load-more" hidden>加载更多...</div>
+        <div class="empty-state" id="empty-state" hidden>
+          <p>没有找到匹配的动作</p>
+          <button type="button" class="btn-outline" id="empty-reset">清除筛选</button>
+        </div>
+      </section>
+
+      <section class="view" id="view-favorites" hidden>
+        <div class="grid" id="fav-grid"></div>
+        <div class="empty-state" id="fav-empty">
+          <div class="empty-icon">⭐</div>
+          <p>还没有收藏的动作</p>
+          <p class="hint">在动作详情页点击星标即可收藏</p>
+        </div>
+      </section>
+
+      <section class="view" id="view-workout" hidden>
+        <div class="workout-header">
+          <h2>今日训练</h2>
+          <button type="button" class="btn-text" id="clear-workout">清空</button>
+        </div>
+        <div class="workout-list" id="workout-list"></div>
+        <div class="empty-state" id="workout-empty">
+          <div class="empty-icon">🏋️</div>
+          <p>训练计划为空</p>
+          <p class="hint">浏览动作库，点击「加入训练」</p>
+        </div>
+        <div class="workout-stats" id="workout-stats" hidden>
+          <span id="workout-done">0</span> / <span id="workout-total">0</span> 已完成
+        </div>
+      </section>
+    </main>
+
+    <!-- 底部导航 -->
+    <nav class="tabbar">
+      <button type="button" class="tab active" data-tab="library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>动作库</span>
+      </button>
+      <button type="button" class="tab" data-tab="favorites">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <span>收藏</span>
+        <em class="tab-badge" id="fav-badge" hidden>0</em>
+      </button>
+      <button type="button" class="tab" data-tab="workout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11v11h-11z"/><path d="M6.5 2v4.5M17.5 2v4.5M6.5 17.5V22M17.5 17.5V22M2 6.5h4.5M2 17.5h4.5M17.5 6.5H22M17.5 17.5H22"/></svg>
+        <span>训练</span>
+        <em class="tab-badge" id="workout-badge" hidden>0</em>
+      </button>
+    </nav>
+
+    <!-- 详情页 -->
+    <div class="detail-overlay" id="detail-overlay" hidden>
+      <div class="detail-page">
+        <div class="detail-nav">
+          <button type="button" class="back-btn" id="detail-back" aria-label="返回">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button type="button" class="fav-btn" id="detail-fav" aria-label="收藏">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </button>
+        </div>
+        <div class="detail-media">
+          <img id="detail-gif" alt="" />
+          <div class="gif-placeholder" id="detail-placeholder">暂无演示动画</div>
+        </div>
+        <div class="detail-body">
+          <h2 id="detail-name"></h2>
+          <div class="detail-tags" id="detail-tags"></div>
+          <div class="detail-meta" id="detail-meta"></div>
+          <h3>动作要领</h3>
+          <ol class="steps" id="detail-steps"></ol>
+          <button type="button" class="btn-primary" id="add-to-workout">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+            加入今日训练
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
